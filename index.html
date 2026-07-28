@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="vi" class="h-full bg-amber-50/30">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Công Đức & Đóng Góp - Chi 4 Họ Trần</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel import/export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        clan: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased overflow-x-hidden selection:bg-amber-600 selection:text-white">
+
+    <header class="bg-gradient-to-r from-amber-950 via-clan-900 to-amber-900 border-b border-amber-800/50 text-white sticky top-0 z-30 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- Brand Logo & Title -->
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-amber-950 shadow-md font-bold text-xl border border-amber-300">
+                        <i class="fa-solid fa-hands-holding-child text-lg"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-amber-100 uppercase">Chi 4 Họ Trần</h1>
+                            <span id="role-badge" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                Trang Người Xem
+                            </span>
+                        </div>
+                        <p class="text-xs text-amber-200/80">Trạng Thái Đồng Bộ: <span id="cloud-status" class="text-emerald-400 font-medium">Đang kết nối...</span></p>
+                    </div>
+                </div>
+
+                <!-- Portal Switcher Buttons -->
+                <div class="flex items-center space-x-2">
+                    <div class="bg-amber-950/80 p-1 rounded-xl flex items-center border border-amber-800/80">
+                        <button id="nav-btn-viewer" onclick="switchPortal('viewer')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-amber-950 bg-amber-400 font-bold shadow-sm flex items-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i>
+                            <span>Trang Người Xem</span>
+                        </button>
+                        <button id="nav-btn-admin" onclick="switchPortal('admin')" class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-amber-200 hover:text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-key text-amber-400"></i>
+                            <span>Trang Quản Trị</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- ========================================== -->
+        <!-- PORTAL 1: PUBLIC VIEWER PAGE (CHỈ CÓ BẢNG XEM) -->
+        <!-- ========================================== -->
+        <div id="portal-viewer" class="space-y-4 animate-fade-in">
+            
+            <!-- Table Banner -->
+            <div class="bg-gradient-to-r from-amber-900 via-clan-800 to-amber-950 rounded-2xl p-6 text-white shadow-md border border-amber-800/40 text-center">
+                <div class="inline-block px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-bold uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-scroll mr-1"></i> Bảng Vàng Ghi Nhận Công Đức
+                </div>
+                <h2 id="viewer-title" class="text-2xl sm:text-3xl font-black text-amber-100 tracking-tight">DANH SÁCH ĐÓNG GÓP CÔNG ĐỨC - CHI 4 HỌ TRẦN</h2>
+                <p id="viewer-desc" class="text-amber-200/80 text-xs sm:text-sm mt-1 max-w-2xl mx-auto">
+                    Bảng ghi nhận tấm lòng vàng của các con cháu, dâu rể thuộc Chi 4 Họ Trần đóng góp xây dựng và duy trì hoạt động dòng họ.
+                </p>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="bg-white p-3 rounded-xl border border-amber-200/80 shadow-sm flex items-center justify-between gap-4">
+                <div class="relative w-full max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-amber-700/50 text-sm"></i>
+                    <input type="text" id="viewer-search-input" oninput="renderViewerGrid()" placeholder="Nhập tên người đóng góp hoặc địa chỉ để tìm kiếm..." class="w-full pl-9 pr-4 py-2 text-sm bg-amber-50/40 border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-600 focus:bg-white transition-all">
+                </div>
+                <div id="viewer-count-tag" class="text-xs font-bold text-amber-900 bg-amber-100 px-3 py-2 rounded-lg border border-amber-200 shrink-0 hidden sm:block">
+                    Hiển thị 0 lượt công đức
+                </div>
+            </div>
+
+            <!-- Pure Clean Viewer Data Table -->
+            <div class="bg-white rounded-2xl border border-amber-200/80 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto custom-scrollbar">
+                    <table class="w-full text-left text-sm" id="public-table">
+                        <thead class="bg-amber-100/80 text-xs font-black text-amber-950 uppercase tracking-wider border-b border-amber-200">
+                            <tr id="public-thead-row">
+                                <!-- Dynamic headers -->
+                            </tr>
+                        </thead>
+                        <tbody id="public-tbody" class="divide-y divide-amber-100 bg-white">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                        <tfoot id="public-tfoot" class="bg-amber-50 font-bold text-amber-950 border-t-2 border-amber-300 text-sm">
+                            <!-- Dynamic sum footer -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- PORTAL 2: ADMIN MANAGEMENT PAGE (CÓ MẬT MÃ) -->
+        <!-- ========================================== -->
+        <div id="portal-admin" class="hidden space-y-6">
+
+            <!-- Admin Banner Header -->
+            <div class="bg-slate-900 text-white p-6 rounded-2xl shadow-xl border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-xs text-amber-400 font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-lock"></i> Trang Quản Trị Độc Quyền (Đã Xác Thực)
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Quản Lý & Biển Tập Danh Sách Công Đức</h2>
+                    <p class="text-xs text-slate-300">Chỉnh sửa thông tin, thêm dòng, cập nhật số tiền. Thao tác sẽ tự động đồng bộ sang trang người xem!</p>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="saveCurrentTableToCloud()" class="px-5 py-2.5 text-xs font-bold text-amber-950 bg-amber-400 hover:bg-amber-300 rounded-xl transition-all shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-sm"></i>
+                        <span>ĐỒNG BỘ LÊN CLOUD</span>
+                    </button>
+                    <button onclick="lockAdminSession()" class="px-3 py-2.5 text-xs font-semibold text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-xl border border-slate-700 transition-colors">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Khóa Trang
+                    </button>
+                </div>
+            </div>
+
+            <!-- Metadata & Excel Import Bar -->
+            <div class="bg-white p-4 rounded-xl border border-amber-200/80 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b border-amber-100 pb-2">
+                    <h3 class="text-sm font-bold text-amber-950 flex items-center gap-2">
+                        <i class="fa-solid fa-pen-to-square text-amber-600"></i>
+                        <span>Thông Tin Bảng & Nhập File Excel</span>
+                    </h3>
+
+                    <label class="cursor-pointer px-3 py-1.5 text-xs font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 rounded-lg transition-colors flex items-center gap-1.5 border border-amber-200">
+                        <i class="fa-solid fa-file-excel text-emerald-600"></i>
+                        <span>Nhập Từ File Excel (.xlsx)</span>
+                        <input type="file" accept=".xlsx, .xls, .csv" class="hidden" onchange="importExcelToAdmin(event)">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tiêu Đề Bảng</label>
+                        <input type="text" id="admin-title-input" oninput="syncAdminMetadata()" placeholder="VD: DANH SÁCH ĐÓNG GÓP CÔNG ĐỨC..." class="w-full px-3 py-2 text-sm font-semibold text-slate-800 bg-amber-50/30 border border-slate-200 rounded-lg focus:ring-2 focus:ring-amber-600 focus:bg-white focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Lời Giới Thiệu / Ghi Chú</label>
+                        <input type="text" id="admin-desc-input" oninput="syncAdminMetadata()" placeholder="VD: Ghi nhận tấm lòng vàng..." class="w-full px-3 py-2 text-sm text-slate-700 bg-amber-50/30 border border-slate-200 rounded-lg focus:ring-2 focus:ring-amber-600 focus:bg-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spreadsheet Grid Editor -->
+            <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm overflow-hidden space-y-3 p-4">
+                
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <div class="flex items-center space-x-2">
+                        <button onclick="addAdminRow()" class="px-3.5 py-1.5 text-xs font-bold bg-amber-600 text-white hover:bg-amber-700 rounded-lg flex items-center gap-1.5 transition-colors shadow-xs">
+                            <i class="fa-solid fa-user-plus"></i> Thêm Người Đóng Góp Mới
+                        </button>
+                        <button onclick="addAdminColumnPrompt()" class="px-3 py-1.5 text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-lg flex items-center gap-1.5 transition-colors">
+                            <i class="fa-solid fa-columns text-amber-600"></i> Thêm Cột
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <button onclick="exportCurrentTableToExcel()" class="px-3 py-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-download text-emerald-600"></i> Tải Excel Về Máy
+                        </button>
+                        <span id="admin-row-tag" class="text-xs font-mono text-slate-600 bg-white px-2.5 py-1 rounded border border-slate-200">0 Dòng</span>
+                    </div>
+                </div>
+
+                <!-- Editable Spreadsheet Table -->
+                <div class="overflow-x-auto max-h-[550px] custom-scrollbar border border-slate-200 rounded-lg">
+                    <table class="w-full text-left text-sm border-collapse" id="admin-table">
+                        <thead class="bg-slate-100 sticky top-0 z-20 border-b border-slate-200 text-xs font-bold text-slate-700 uppercase">
+                            <tr id="admin-thead-row">
+                                <!-- Dynamic headers -->
+                            </tr>
+                        </thead>
+                        <tbody id="admin-tbody" class="divide-y divide-slate-200 bg-white">
+                            <!-- Dynamic row inputs -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Admin Passcode Modal -->
+    <div id="passcode-modal" class="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-amber-200 animate-fade-in space-y-4">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto text-xl font-bold border border-amber-300">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Mật Mã Quản Trị</h3>
+                <p class="text-xs text-slate-500">Vui lòng nhập mật mã ban quản lý Chi 4 Họ Trần để vào trang chỉnh sửa.</p>
+            </div>
+
+            <form onsubmit="handlePasscodeSubmit(event)" class="space-y-4">
+                <div>
+                    <input type="password" id="passcode-input" placeholder="Nhập mật mã quản trị" autofocus class="w-full px-4 py-2.5 text-center text-base font-mono tracking-widest bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-amber-600 focus:bg-white focus:outline-none">
+                    <p id="passcode-error" class="text-xs text-rose-600 text-center font-semibold mt-1 hidden">Mật mã không đúng, vui lòng thử lại!</p>
+                    <div id="passcode-lockout" class="text-xs text-rose-600 font-bold text-center mt-2 p-2 bg-rose-50 border border-rose-200 rounded-lg hidden"></div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="closePasscodeModal()" class="w-1/2 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                        Hủy
+                    </button>
+                    <button id="passcode-submit-btn" type="submit" class="w-1/2 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-xl transition-colors shadow-md">
+                        Xác Nhận
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-3 bg-slate-900 text-white text-xs font-medium rounded-xl shadow-xl transform translate-y-10 opacity-0 transition-all duration-300 flex items-center gap-2.5 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toast-message">Thông báo</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Khởi tạo trạng thái ứng dụng ban đầu (Global App State)
+        window.appState = {
+            currentPortal: 'viewer',
+            tableData: {
+                title: "DANH SÁCH ĐÓNG GÓP CÔNG ĐỨC - CHI 4 HỌ TRẦN",
+                description: "Bảng ghi nhận tấm lòng vàng của các con cháu, dâu rể thuộc Chi 4 Họ Trần đóng góp xây dựng và duy trì hoạt động dòng họ.",
+                columns: [
+                    { id: 'col_stt', name: 'STT', type: 'number' },
+                    { id: 'col_name', name: 'Họ và Tên', type: 'text' },
+                    { id: 'col_address', name: 'Nhánh / Địa Chỉ', type: 'text' },
+                    { id: 'col_amount', name: 'Số Tiền Công Đức', type: 'currency' },
+                    { id: 'col_date', name: 'Ngày Đóng Góp', type: 'text' },
+                    { id: 'col_note', name: 'Ghi Chú', type: 'text' }
+                ],
+                data: [
+                    { col_stt: 1, col_name: 'Trần Văn An', col_address: 'Cành Tộc trưởng - Ninh Bình', col_amount: 5000000, col_date: '10/01/2025', col_note: 'Công đức tu bổ nhà thờ' },
+                    { col_stt: 2, col_name: 'Trần Thị Bình', col_address: 'Nhánh 2 - Hà Nội', col_amount: 2000000, col_date: '12/01/2025', col_note: 'Ủng hộ quỹ khuyến học' },
+                    { col_stt: 3, col_name: 'Trần Quốc Cường', col_address: 'Nhánh 3 - TP.HCM', col_amount: 3000000, col_date: '15/01/2025', col_note: 'Sắm lễ giỗ tổ' }
+                ]
+            }
+        };
+
+        // Firebase Configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'chi4-hotran-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "dummy-key",
+            authDomain: "dummy.firebaseapp.com",
+            projectId: "dummy-project",
+            storageBucket: "dummy.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:123456"
+        };
+
+        let app, db, auth;
+        let currentUser = null;
+
+        // Passcode settings & Security Anti-Brute-Force
+        const ADMIN_PASSCODE = "Tbd2013@";
+        let isAdminAuthenticated = false;
+
+        const MAX_FAILED_ATTEMPTS = 5;
+        const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // Khóa 15 phút nếu thử sai 5 lần
+        let lockoutTimerInterval = null;
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Check lockout status immediately on page load
+            checkLockoutStatus();
+
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                document.getElementById('cloud-status').innerText = 'Đồng bộ Cloud';
+                document.getElementById('cloud-status').className = 'text-emerald-400 font-medium';
+
+                listenToCloudData();
+
+            } catch (err) {
+                console.error("Firebase init error:", err);
+                document.getElementById('cloud-status').innerText = 'Chế độ Nội bộ';
+                document.getElementById('cloud-status').className = 'text-amber-400 font-medium';
+                renderViewerGrid();
+            }
+        });
+
+        function listenToCloudData() {
+            if (!currentUser) return;
+            
+            // Path Rule 1: /artifacts/{appId}/public/data/{collectionName}
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'cloud_tables', 'chi4_dong_gop');
+
+            onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    if (!window.appState) window.appState = {};
+                    window.appState.tableData = docSnap.data();
+                    renderViewerGrid();
+                    if (isAdminAuthenticated) {
+                        renderAdminTableEditor();
+                    }
+                } else {
+                    // Initialize first data to Cloud if empty
+                    saveCurrentTableToCloud();
+                }
+            }, (error) => {
+                console.error("Cloud listener error:", error);
+            });
+        }
+
+        window.saveCurrentTableToCloud = async function() {
+            if (!currentUser) {
+                showToast("Đang kết nối Cloud...", "error");
+                return;
+            }
+
+            if (!window.appState || !window.appState.tableData) return;
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'cloud_tables', 'chi4_dong_gop');
+                await setDoc(docRef, {
+                    ...window.appState.tableData,
+                    updatedAt: new Date().toISOString()
+                });
+
+                showToast("Đã đồng bộ dữ liệu công đức lên Cloud!", "success");
+            } catch (err) {
+                console.error("Save error:", err);
+                showToast("Lỗi khi đồng bộ lên Cloud!", "error");
+            }
+        };
+
+        window.switchPortal = function(portal) {
+            if (portal === 'admin') {
+                if (!isAdminAuthenticated) {
+                    document.getElementById('passcode-modal').classList.remove('hidden');
+                    checkLockoutStatus();
+                    if (!isAccountLocked()) {
+                        document.getElementById('passcode-input').focus();
+                    }
+                    return;
+                }
+                showAdminPortal();
+            } else {
+                showViewerPortal();
+            }
+        };
+
+        function isAccountLocked() {
+            const lockoutUntil = parseInt(localStorage.getItem('admin_lockout_until') || '0', 10);
+            if (!lockoutUntil) return false;
+
+            if (Date.now() < lockoutUntil) {
+                return true;
+            } else {
+                // Lockout expired: clean up storage
+                localStorage.removeItem('admin_lockout_until');
+                localStorage.removeItem('admin_failed_attempts');
+                return false;
+            }
+        }
+
+        function checkLockoutStatus() {
+            const inputElem = document.getElementById('passcode-input');
+            const submitBtn = document.getElementById('passcode-submit-btn');
+            const lockoutMsg = document.getElementById('passcode-lockout');
+            const errorMsg = document.getElementById('passcode-error');
+
+            if (lockoutTimerInterval) clearInterval(lockoutTimerInterval);
+
+            if (isAccountLocked()) {
+                const lockoutUntil = parseInt(localStorage.getItem('admin_lockout_until'), 10);
+                if (inputElem) inputElem.disabled = true;
+                if (submitBtn) submitBtn.disabled = true;
+                if (errorMsg) errorMsg.classList.add('hidden');
+                if (lockoutMsg) lockoutMsg.classList.remove('hidden');
+
+                const updateTimer = () => {
+                    const remainingMs = lockoutUntil - Date.now();
+                    if (remainingMs <= 0) {
+                        clearInterval(lockoutTimerInterval);
+                        localStorage.removeItem('admin_lockout_until');
+                        localStorage.removeItem('admin_failed_attempts');
+                        if (inputElem) inputElem.disabled = false;
+                        if (submitBtn) submitBtn.disabled = false;
+                        if (lockoutMsg) lockoutMsg.classList.add('hidden');
+                        showToast("Đã hết thời gian khóa. Bạn có thể thử lại!", "info");
+                    } else {
+                        const mins = Math.floor(remainingMs / 60000);
+                        const secs = Math.floor((remainingMs % 60000) / 1000);
+                        if (lockoutMsg) {
+                            lockoutMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Trang quản trị tạm khóa do nhập sai 5 lần.<br>Thử lại sau: <b>${mins} phút ${secs} giây</b>`;
+                        }
+                    }
+                };
+
+                updateTimer();
+                lockoutTimerInterval = setInterval(updateTimer, 1000);
+            } else {
+                if (inputElem) inputElem.disabled = false;
+                if (submitBtn) submitBtn.disabled = false;
+                if (lockoutMsg) lockoutMsg.classList.add('hidden');
+            }
+        }
+
+        window.handlePasscodeSubmit = function(e) {
+            if (e) e.preventDefault();
+
+            // 1. Strictly block if locked
+            if (isAccountLocked()) {
+                checkLockoutStatus();
+                return;
+            }
+
+            const inputElem = document.getElementById('passcode-input');
+            const inputVal = inputElem ? inputElem.value : '';
+
+            // 2. Correct Passcode
+            if (inputVal === ADMIN_PASSCODE) {
+                isAdminAuthenticated = true;
+                localStorage.removeItem('admin_failed_attempts');
+                localStorage.removeItem('admin_lockout_until');
+                
+                document.getElementById('passcode-modal').classList.add('hidden');
+                if (inputElem) inputElem.value = '';
+                document.getElementById('passcode-error').classList.add('hidden');
+                
+                showAdminPortal();
+                showToast("Đăng nhập Trang Quản Trị thành công!", "success");
+                return;
+            }
+
+            // 3. Incorrect Passcode
+            let failedAttempts = parseInt(localStorage.getItem('admin_failed_attempts') || '0', 10) + 1;
+            localStorage.setItem('admin_failed_attempts', failedAttempts.toString());
+
+            if (failedAttempts >= MAX_FAILED_ATTEMPTS) {
+                // Lock out for 15 minutes and reset attempts counter
+                const lockoutUntil = Date.now() + LOCKOUT_DURATION_MS;
+                localStorage.setItem('admin_lockout_until', lockoutUntil.toString());
+                localStorage.setItem('admin_failed_attempts', '0');
+                
+                checkLockoutStatus();
+                showToast("Nhập sai quá 5 lần! Trang quản trị đã bị tạm khóa 15 phút.", "error");
+            } else {
+                const remaining = MAX_FAILED_ATTEMPTS - failedAttempts;
+                const errorMsg = document.getElementById('passcode-error');
+                if (errorMsg) {
+                    errorMsg.innerText = `Mật mã không đúng! Bạn còn ${remaining} lần thử trước khi bị khóa.`;
+                    errorMsg.classList.remove('hidden');
+                }
+            }
+        };
+
+        window.closePasscodeModal = function() {
+            if (lockoutTimerInterval) clearInterval(lockoutTimerInterval);
+            document.getElementById('passcode-modal').classList.add('hidden');
+            document.getElementById('passcode-input').value = '';
+            document.getElementById('passcode-error').classList.add('hidden');
+        };
+
+        window.lockAdminSession = function() {
+            isAdminAuthenticated = false;
+            showViewerPortal();
+            showToast("Đã khóa trang quản trị!", "info");
+        };
+
+        function showAdminPortal() {
+            window.appState.currentPortal = 'admin';
+            document.getElementById('portal-viewer').classList.add('hidden');
+            document.getElementById('portal-admin').classList.remove('hidden');
+
+            document.getElementById('nav-btn-admin').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-900 bg-amber-400 font-bold shadow-sm flex items-center gap-1.5';
+            document.getElementById('nav-btn-viewer').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-amber-200 hover:text-white flex items-center gap-1.5';
+
+            const roleBadge = document.getElementById('role-badge');
+            roleBadge.innerText = 'Trang Quản Trị';
+            roleBadge.className = 'text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-400 border border-slate-700';
+
+            renderAdminTableEditor();
+        }
+
+        function showViewerPortal() {
+            window.appState.currentPortal = 'viewer';
+            document.getElementById('portal-admin').classList.add('hidden');
+            document.getElementById('portal-viewer').classList.remove('hidden');
+
+            document.getElementById('nav-btn-viewer').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-amber-950 bg-amber-400 font-bold shadow-sm flex items-center gap-1.5';
+            document.getElementById('nav-btn-admin').className = 'px-3 py-1.5 text-xs font-semibold rounded-lg transition-all text-amber-200 hover:text-white flex items-center gap-1.5';
+
+            const roleBadge = document.getElementById('role-badge');
+            roleBadge.innerText = 'Trang Người Xem';
+            roleBadge.className = 'text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+
+            renderViewerGrid();
+        }
+
+        function renderViewerGrid() {
+            const state = window.appState.tableData;
+            document.getElementById('viewer-title').innerText = state.title || 'DANH SÁCH ĐÓNG GÓP CÔNG ĐỨC';
+            document.getElementById('viewer-desc').innerText = state.description || '';
+
+            const theadRow = document.getElementById('public-thead-row');
+            const tbody = document.getElementById('public-tbody');
+            const tfoot = document.getElementById('public-tfoot');
+            const searchVal = (document.getElementById('viewer-search-input')?.value || '').toLowerCase();
+
+            // Render Header
+            let headHTML = '';
+            state.columns.forEach(col => {
+                headHTML += `<th class="p-3 text-amber-950">${escapeHtml(col.name)}</th>`;
+            });
+            theadRow.innerHTML = headHTML;
+
+            // Filter
+            let rows = (state.data || []).filter(r => {
+                if (!searchVal) return true;
+                return state.columns.some(col => String(r[col.id] || '').toLowerCase().includes(searchVal));
+            });
+
+            // Render Rows
+            let bodyHTML = '';
+            if (rows.length === 0) {
+                bodyHTML = `<tr><td colspan="${state.columns.length}" class="p-8 text-center text-amber-800/60 font-medium">Chưa tìm thấy dữ liệu công đức phù hợp</td></tr>`;
+            } else {
+                rows.forEach((r, idx) => {
+                    bodyHTML += `<tr class="hover:bg-amber-50/60 transition-colors">`;
+                    state.columns.forEach(col => {
+                        let val = r[col.id];
+                        if (col.id === 'col_stt' && (!val || val === '')) val = idx + 1;
+                        bodyHTML += `<td class="p-3.5 text-slate-800">${formatCellDisplay(val, col.type)}</td>`;
+                    });
+                    bodyHTML += `</tr>`;
+                });
+            }
+            tbody.innerHTML = bodyHTML;
+
+            // Foot Totals
+            let totalAmount = 0;
+            const amountCol = state.columns.find(c => c.type === 'currency' || c.id === 'col_amount');
+            if (amountCol) {
+                totalAmount = rows.reduce((acc, r) => acc + (Number(r[amountCol.id]) || 0), 0);
+            }
+
+            let footHTML = `<tr>`;
+            state.columns.forEach((col, idx) => {
+                if (col.type === 'currency' || col.id === 'col_amount') {
+                    footHTML += `<td class="p-4 text-amber-950 font-black font-mono text-base bg-amber-100/60">
+                        <span class="text-[10px] text-amber-800 uppercase block font-sans">Tổng Tiền Công Đức:</span>
+                        ${totalAmount.toLocaleString('vi-VN')} ₫
+                    </td>`;
+                } else if (idx === 0) {
+                    footHTML += `<td class="p-4 text-amber-900 font-bold bg-amber-100/60">TỔNG CỘNG (${rows.length} lượt công đức)</td>`;
+                } else {
+                    footHTML += `<td class="p-4 bg-amber-100/60"></td>`;
+                }
+            });
+            footHTML += `</tr>`;
+            tfoot.innerHTML = footHTML;
+
+            document.getElementById('viewer-count-tag').innerText = `Hiển thị ${rows.length} lượt công đức`;
+        }
+
+        function formatCellDisplay(val, type) {
+            if (val === undefined || val === null || val === '') return '<span class="text-slate-300">-</span>';
+
+            if (type === 'currency') {
+                const num = Number(val) || 0;
+                return `<span class="font-mono font-bold text-amber-900">${num.toLocaleString('vi-VN')} ₫</span>`;
+            } else if (type === 'number') {
+                const num = Number(val) || 0;
+                return `<span class="font-mono font-semibold">${num}</span>`;
+            }
+            return escapeHtml(String(val));
+        }
+
+        function renderAdminTableEditor() {
+            const state = window.appState.tableData;
+            document.getElementById('admin-title-input').value = state.title || '';
+            document.getElementById('admin-desc-input').value = state.description || '';
+
+            const theadRow = document.getElementById('admin-thead-row');
+            const tbody = document.getElementById('admin-tbody');
+
+            // Admin Headers
+            let headHTML = `<th class="p-3 w-10 text-center border-b border-slate-200">#</th>`;
+            (state.columns || []).forEach(col => {
+                headHTML += `
+                    <th class="p-2 border-b border-slate-200 min-w-[150px]">
+                        <div class="flex items-center justify-between gap-1">
+                            <input type="text" value="${escapeHtml(col.name)}" onchange="updateAdminColName('${col.id}', this.value)"
+                                class="text-xs font-bold text-slate-800 bg-transparent border-b border-transparent hover:border-slate-300 focus:border-amber-600 focus:bg-white px-1 py-0.5 rounded focus:outline-none">
+                            <button onclick="deleteAdminColumn('${col.id}')" class="text-slate-400 hover:text-rose-500 p-1">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    </th>
+                `;
+            });
+            headHTML += `<th class="p-3 w-10 text-center border-b border-slate-200">Xóa</th>`;
+            theadRow.innerHTML = headHTML;
+
+            // Admin Rows
+            let bodyHTML = '';
+            (state.data || []).forEach((row, rowIndex) => {
+                bodyHTML += `<tr class="hover:bg-slate-50">`;
+                bodyHTML += `<td class="p-2 text-center text-xs text-slate-400 font-mono">${rowIndex + 1}</td>`;
+
+                state.columns.forEach(col => {
+                    const val = row[col.id] !== undefined ? row[col.id] : '';
+                    bodyHTML += `
+                        <td class="p-1 border-r border-slate-100">
+                            <input type="${col.type === 'number' || col.type === 'currency' ? 'number' : 'text'}"
+                                value="${escapeHtml(val)}"
+                                onchange="updateAdminCell(${rowIndex}, '${col.id}', this.value)"
+                                class="w-full px-2 py-1 text-xs text-slate-800 bg-transparent border border-transparent hover:border-slate-300 focus:border-amber-600 focus:bg-white rounded focus:outline-none font-medium">
+                        </td>
+                    `;
+                });
+
+                bodyHTML += `
+                    <td class="p-2 text-center">
+                        <button onclick="deleteAdminRow(${rowIndex})" class="text-slate-400 hover:text-rose-500 p-1">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </td>
+                `;
+                bodyHTML += `</tr>`;
+            });
+            tbody.innerHTML = bodyHTML;
+
+            document.getElementById('admin-row-tag').innerText = `${(state.data || []).length} Dòng`;
+        }
+
+        window.syncAdminMetadata = function() {
+            window.appState.tableData.title = document.getElementById('admin-title-input').value;
+            window.appState.tableData.description = document.getElementById('admin-desc-input').value;
+            saveCurrentTableToCloud();
+        };
+
+        window.updateAdminColName = function(colId, name) {
+            const col = window.appState.tableData.columns.find(c => c.id === colId);
+            if (col) col.name = name;
+            saveCurrentTableToCloud();
+        };
+
+        window.updateAdminCell = function(rowIndex, colId, val) {
+            const col = window.appState.tableData.columns.find(c => c.id === colId);
+            if (col && (col.type === 'number' || col.type === 'currency')) {
+                window.appState.tableData.data[rowIndex][colId] = val === '' ? '' : Number(val);
+            } else {
+                window.appState.tableData.data[rowIndex][colId] = val;
+            }
+            saveCurrentTableToCloud();
+        };
+
+        window.addAdminRow = function() {
+            const newRow = {};
+            window.appState.tableData.columns.forEach(col => {
+                if (col.id === 'col_stt') {
+                    newRow[col.id] = window.appState.tableData.data.length + 1;
+                } else if (col.id === 'col_date') {
+                    const today = new Date();
+                    newRow[col.id] = `${today.getDate().toString().padStart(2, '0')}/${(today.getMonth()+1).toString().padStart(2, '0')}/${today.getFullYear()}`;
+                } else {
+                    newRow[col.id] = '';
+                }
+            });
+            window.appState.tableData.data.push(newRow);
+            renderAdminTableEditor();
+            saveCurrentTableToCloud();
+        };
+
+        window.deleteAdminRow = function(index) {
+            window.appState.tableData.data.splice(index, 1);
+            renderAdminTableEditor();
+            saveCurrentTableToCloud();
+        };
+
+        window.addAdminColumnPrompt = function() {
+            const name = prompt("Nhập tên cột mới:", `Cột ${window.appState.tableData.columns.length + 1}`);
+            if (!name) return;
+            const newColId = `col_${Date.now()}`;
+            window.appState.tableData.columns.push({ id: newColId, name: name, type: 'text' });
+            window.appState.tableData.data.forEach(r => r[newColId] = '');
+            renderAdminTableEditor();
+            saveCurrentTableToCloud();
+        };
+
+        window.deleteAdminColumn = function(colId) {
+            if (window.appState.tableData.columns.length <= 1) {
+                showToast("Bảng phải giữ lại ít nhất 1 cột!", "error");
+                return;
+            }
+            window.appState.tableData.columns = window.appState.tableData.columns.filter(c => c.id !== colId);
+            window.appState.tableData.data.forEach(r => delete r[colId]);
+            renderAdminTableEditor();
+            saveCurrentTableToCloud();
+        };
+
+        window.importExcelToAdmin = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array', raw: true });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+
+                    // Read 2D grid
+                    let rawGrid = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+                    if (!rawGrid || rawGrid.length === 0) {
+                        showToast("File Excel không có dữ liệu!", "error");
+                        return;
+                    }
+
+                    // 1. Tách chuỗi CSV nếu bị dồn thành 1 chuỗi duy nhất (dùng ;, \t hoặc ,)
+                    rawGrid = rawGrid.map(row => {
+                        if (Array.isArray(row) && row.length === 1 && typeof row[0] === 'string') {
+                            const str = row[0];
+                            if (str.includes(';')) return str.split(';');
+                            if (str.includes('\t')) return str.split('\t');
+                            if (str.includes(',') && !str.includes(';')) return str.split(',');
+                        }
+                        return row;
+                    });
+
+                    // 2. Lọc bỏ các dòng rỗng
+                    rawGrid = rawGrid.filter(row => Array.isArray(row) && row.some(cell => String(cell).trim() !== ''));
+
+                    if (rawGrid.length === 0) {
+                        showToast("Không tìm thấy dữ liệu hợp lệ trong file!", "error");
+                        return;
+                    }
+
+                    // 3. Tìm dòng chứa danh sách tiêu đề cột (dòng có nhiều ô có chữ nhất)
+                    let headerIndex = 0;
+                    let maxCols = 0;
+
+                    for (let i = 0; i < Math.min(rawGrid.length, 10); i++) {
+                        const filledCells = rawGrid[i].filter(c => String(c).trim() !== '').length;
+                        if (filledCells > maxCols) {
+                            maxCols = filledCells;
+                            headerIndex = i;
+                        }
+                    }
+
+                    const rawHeaders = rawGrid[headerIndex];
+                    const rawDataRows = rawGrid.slice(headerIndex + 1);
+
+                    // 4. Tạo danh sách các cột chuẩn
+                    const newCols = [];
+                    rawHeaders.forEach((h, i) => {
+                        const colName = String(h || '').trim() || `Cột ${i + 1}`;
+                        const lowerName = colName.toLowerCase();
+
+                        let colType = 'text';
+                        if (lowerName.includes('stt') || lowerName.includes('số thứ tự')) {
+                            colType = 'number';
+                        } else if (lowerName.includes('tiền') || lowerName.includes('amount') || lowerName.includes('công đức') || lowerName.includes('ủng hộ') || lowerName.includes('đóng góp') || lowerName.includes('giá')) {
+                            colType = 'currency';
+                        } else {
+                            // Kiểm tra các hàng dữ liệu xem có phải là số tiền / số nguyên không
+                            let numCount = 0;
+                            let validRows = 0;
+                            for (let r = 0; r < Math.min(rawDataRows.length, 10); r++) {
+                                const val = rawDataRows[r]?.[i];
+                                if (val !== undefined && val !== null && String(val).trim() !== '') {
+                                    validRows++;
+                                    const cleanNum = String(val).replace(/[^0-9.-]/g, '');
+                                    if (cleanNum !== '' && !isNaN(Number(cleanNum))) {
+                                        numCount++;
+                                    }
+                                }
+                            }
+                            if (validRows > 0 && numCount / validRows > 0.7) {
+                                colType = 'currency';
+                            }
+                        }
+
+                        newCols.push({
+                            id: i === 0 ? 'col_stt' : `col_${i + 1}_${Date.now()}`,
+                            name: colName,
+                            type: colType
+                        });
+                    });
+
+                    // 5. Chuẩn hóa từng dòng dữ liệu
+                    const newData = rawDataRows.map((r, rIdx) => {
+                        const rowObj = {};
+                        newCols.forEach((col, cIdx) => {
+                            let cellVal = r[cIdx] !== undefined ? r[cIdx] : '';
+                            cellVal = String(cellVal).trim();
+
+                            if (col.type === 'currency' || col.type === 'number') {
+                                if (cellVal !== '') {
+                                    // Loại bỏ dấu chấm, phẩy, chữ đ, VNĐ để thành số nguyên
+                                    const cleaned = cellVal.replace(/[^0-9-]/g, '');
+                                    rowObj[col.id] = cleaned !== '' ? Number(cleaned) : cellVal;
+                                } else {
+                                    rowObj[col.id] = '';
+                                }
+                            } else if (col.id === 'col_stt' && cellVal === '') {
+                                rowObj[col.id] = rIdx + 1;
+                            } else {
+                                rowObj[col.id] = cellVal;
+                            }
+                        });
+                        return rowObj;
+                    });
+
+                    // Cập nhật State & Render lại
+                    window.appState.tableData.columns = newCols;
+                    window.appState.tableData.data = newData;
+
+                    renderAdminTableEditor();
+                    renderViewerGrid();
+                    saveCurrentTableToCloud();
+                    showToast(`Đã nhập thành công ${newData.length} dòng và ${newCols.length} cột từ Excel!`, "success");
+
+                } catch (err) {
+                    console.error("Excel import error:", err);
+                    showToast("Lỗi đọc file Excel! Vui lòng kiểm tra định dạng file.", "error");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        };
+
+        window.exportCurrentTableToExcel = function() {
+            try {
+                const state = window.appState.tableData;
+                const headers = state.columns.map(c => c.name);
+                const exportRows = state.data.map(row => state.columns.map(c => row[c.id]));
+
+                const ws = XLSX.utils.aoa_to_sheet([headers, ...exportRows]);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Chi 4 Họ Trần");
+
+                XLSX.writeFile(wb, `Cong_Duc_Chi4_HoTran.xlsx`);
+                showToast("Đã tải xuống file Excel!", "success");
+            } catch (e) {
+                console.error(e);
+                showToast("Lỗi khi xuất Excel!", "error");
+            }
+        };
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+
+            if (type === 'error') {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-400 text-sm";
+            } else if (type === 'success') {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400 text-sm";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-info text-amber-400 text-sm";
+            }
+
+            toast.classList.remove('translate-y-10', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-10', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
